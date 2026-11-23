@@ -97,3 +97,27 @@ body.real-money .acct-switch button.on { background: linear-gradient(180deg, #b7
 body.real-money .trd-head { box-shadow: inset 3px 0 0 #d69e2e; padding-left: 10px; border-radius: 4px; }
 
 .hud-link { text-decoration: none; font-weight: 700; letter-spacing: .12em; padding: 6px 12px; border-radius: 10px; color: #0aa6c2; border: 1px solid rgba(10,166,194,.35); margin-right: 8px; }
+
+/* real-money channel switches (only on the Real money view) */
+.rm-only { display: none; }
+body.real-money .rm-only { display: block; }
+.rm-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line, rgba(127,127,127,.18)); }
+.rm-row:first-child { border-top: 0; }
+.rm-row .nm { flex: 1; min-width: 0; }
+.rm-row .nm b { display: block; }
+.rm-row .st { font-size: 12px; }
+.rm-row .st.on { color: #2f855a; } .rm-row .st.warn { color: #b7791f; } .rm-row .st.off { color: var(--muted); }
+.rm-sw { position: relative; width: 46px; height: 26px; flex: none; }
+.rm-sw input { opacity: 0; width: 0; height: 0; position: absolute; }
+.rm-sw span { position: absolute; inset: 0; border-radius: 26px; background: rgba(127,127,127,.35); transition: .2s; cursor: pointer; }
+.rm-sw span::before { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: .2s; }
+.rm-sw input:checked + span { background: #d69e2e; }
+.rm-sw input:checked + span::before { transform: translateX(20px); }
+.rm-sw input:disabled + span { opacity: .5; cursor: wait; }
+.rm-dialog { border: 0; border-radius: 14px; padding: 18px; max-width: 360px; width: calc(100% - 32px); background: var(--card, #fff); color: inherit; }
+.rm-dialog::backdrop { background: rgba(0,0,0,.45); }
+.rm-dialog h3 { margin: 0 0 8px; }
+.rm-dialog input { width: 100%; box-sizing: border-box; margin: 6px 0 10px; padding: 10px; border-radius: 8px; border: 1px solid rgba(127,127,127,.4); font-size: 16px; background: transparent; color: inherit; }
+.rm-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.rm-btns button { padding: 9px 16px; border-radius: 8px; }
+#rmOk { background: #b7791f; color: #fff; border: 0; }

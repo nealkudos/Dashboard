@@ -54,6 +54,26 @@
       <div class="muted small" id="liveAge"></div>
     </section>
 
+    <section class="card rm-only" id="rmCard">
+      <h3>💷 Copying to real money</h3>
+      <div id="rmList"><div class="empty">Loading…</div></div>
+      <div class="muted small" id="rmRules"></div>
+    </section>
+
+    <dialog class="rm-dialog" id="rmDialog">
+      <form method="dialog" id="rmForm">
+        <h3 id="rmTitle">Turn on real money?</h3>
+        <p class="small" id="rmText"></p>
+        <label class="small" for="rmPw">Your dashboard password</label>
+        <input type="password" id="rmPw" autocomplete="current-password" required>
+        <div class="banner err small" id="rmErr" hidden></div>
+        <div class="rm-btns">
+          <button type="button" class="ghost" id="rmCancel">Cancel</button>
+          <button type="submit" id="rmOk">Confirm</button>
+        </div>
+      </form>
+    </dialog>
+
     <div class="tiles" id="tiles"></div>
 
     <div class="two">

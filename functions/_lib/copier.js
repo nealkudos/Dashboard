@@ -3,7 +3,7 @@
 //   COPIER_PASSWORD  (Secret) same as DASHBOARD_PASSWORD on Railway
 import { json, fail } from "./core.js";
 
-export async function fromCopier(env, path, timeoutMs = 25000) {
+export async function fromCopier(env, path, timeoutMs = 25000, method = "GET", body = undefined) {
   let base = String(env.COPIER_URL || "").trim().replace(/\/+$/, "");
   // Railway shows the address without "https://" - add it if it was pasted that way
   if (base && !/^[a-z]+:\/\//i.test(base)) base = "https://" + base;
@@ -16,7 +16,12 @@ export async function fromCopier(env, path, timeoutMs = 25000) {
   let res;
   try {
     res = await fetch(base + path, {
-      headers: { authorization: "Basic " + btoa("dashboard:" + env.COPIER_PASSWORD), accept: "application/json" },
+      method,
+      headers: {
+        authorization: "Basic " + btoa("dashboard:" + env.COPIER_PASSWORD), accept: "application/json",
+        ...(body !== undefined ? { "content-type": "application/json" } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch {

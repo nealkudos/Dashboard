@@ -29,6 +29,7 @@ document.querySelectorAll("#acctSwitch button").forEach((b) => (b.onclick = () =
   ["tiles", "curve", "daily", "sources", "trades", "liveOpen", "livePend"].forEach((id) => { const el = $(id); if (el) el.innerHTML = `<div class="empty">Loading…</div>`; });
   $("acct").textContent = "Loading…"; $("pills").innerHTML = "";
   closeStream(); openStream(); liveTick(); load();
+  if (acct === "live") rmLoad();
 }));
 drawSwitch();
 // Hide the switch if the bot has no real-money account set up
@@ -271,3 +272,67 @@ liveTick();
 setInterval(liveTick, 5000);
 load();
 setInterval(load, 60000);
+
+
+// ---------- Real money: which channels are copied, with on/off switches ----------
+// Every change asks for the dashboard account password again (checked on the server, same lockout as sign-in).
+let rm = null;
+async function rmLoad() {
+  try {
+    const res = await fetch("/api/trading-realmoney", { credentials: "same-origin" });
+    if (res.status === 401) { location.replace("/"); return; }
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || body.ok === false) throw new Error(body.error || `Error ${res.status}`);
+    rm = body.data; rmDraw();
+  } catch (e) {
+    $("rmList").innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`;
+  }
+}
+function rmDraw() {
+  if (!rm) return;
+  if (!rm.available) { $("rmList").innerHTML = `<div class="empty">No real-money account is set up in the bot.</div>`; return; }
+  $("rmList").innerHTML = rm.channels.map((c) => {
+    const st = !c.on ? `<span class="st off">Off · demo only</span>`
+      : c.demo_paper ? `<span class="st warn">On, but paused — it's on paper on the demo, so nothing is copied until it's back live there</span>`
+      : !rm.connected ? `<span class="st warn">On · real account not connected right now</span>`
+      : `<span class="st on">● Copying · ${c.trades} × ${c.lots} lots per signal</span>`;
+    return `<div class="rm-row"><div class="nm"><b>${esc(c.name)}</b>${st}</div>
+      <label class="rm-sw" title="${c.on ? "Turn off" : "Turn on"} real money for ${esc(c.name)}">
+        <input type="checkbox" data-tag="${esc(c.tag)}" ${c.on ? "checked" : ""}><span></span></label></div>`;
+  }).join("");
+  const r = rm.rules || {};
+  $("rmRules").textContent = `Real-money limits: max ${r.max_open_signals ?? "?"} signals open · a signal never risks more than ${r.max_risk_per_signal_percent ?? "?"}% · stops for the day after −${r.daily_loss_percent ?? "?"}%`;
+  $("rmList").querySelectorAll("input[data-tag]").forEach((cb) => (cb.onchange = () => rmAsk(cb)));
+}
+let rmPending = null;
+function rmAsk(cb) {
+  const c = rm.channels.find((x) => x.tag === cb.dataset.tag); if (!c) return;
+  const on = cb.checked;
+  cb.checked = !on;                       // nothing changes until the password is confirmed
+  rmPending = { tag: c.tag, on, cb };
+  $("rmTitle").textContent = on ? `Turn ON real money for ${c.name}?` : `Turn OFF real money for ${c.name}?`;
+  $("rmText").textContent = on
+    ? `Every new ${c.name} signal will also be traded on your REAL account at ${c.trades} × ${c.lots} lots, within the real-money limits.`
+    : `New ${c.name} signals will stop going to your real account. Any of its real trades already open stay open and are still managed.`;
+  $("rmPw").value = ""; $("rmErr").hidden = true; $("rmOk").disabled = false;
+  $("rmDialog").showModal(); $("rmPw").focus();
+}
+$("rmCancel").onclick = () => { $("rmDialog").close(); rmPending = null; };
+$("rmForm").onsubmit = async (ev) => {
+  ev.preventDefault();
+  if (!rmPending) return;
+  $("rmOk").disabled = true; $("rmErr").hidden = true;
+  try {
+    const res = await fetch("/api/trading-realmoney", {
+      method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ tag: rmPending.tag, on: rmPending.on, password: $("rmPw").value }),
+    });
+    if (res.status === 401) { location.replace("/"); return; }
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || body.ok === false) throw new Error(body.error || `Error ${res.status}`);
+    rm = body.data; rmPending = null; $("rmPw").value = ""; $("rmDialog").close(); rmDraw();
+  } catch (e) {
+    $("rmErr").textContent = "⚠️ " + e.message; $("rmErr").hidden = false; $("rmOk").disabled = false;
+  }
+};
+if (acct === "live") rmLoad();
