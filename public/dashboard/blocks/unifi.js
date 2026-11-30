@@ -8,12 +8,30 @@ export default {
   size: "m",
 
   async render(el, ctx) {
+    // Which sites to show (saved with the block). Until you pick, it shows Blueroom and Chauhan home.
+    let prefs = await ctx.load({ show: null });
+    const wanted = (sites) => prefs.show ? sites.filter((s) => prefs.show.includes(s.id))
+      : (sites.filter((s) => /blueroom|chauhan/i.test(s.name)).length ? sites.filter((s) => /blueroom|chauhan/i.test(s.name)) : sites);
+    let picking = false;
     const draw = async (fresh) => {
       let d;
       try { d = await ctx.api(`/api/unifi${fresh ? "?fresh=1" : ""}`); }
       catch (e) { el.innerHTML = `<div class="muted small">${esc(e.message)}</div><a class="btn" style="margin-top:10px" href="https://unifi.ui.com" target="_blank" rel="noopener noreferrer">Open UniFi ↗</a>`; return; }
       if (!d.sites.length) { el.innerHTML = `<div class="muted small">No sites on this UniFi account.</div>`; return; }
-      el.innerHTML = d.sites.map((s) => {
+      if (picking) {
+        const on = new Set(wanted(d.sites).map((s) => s.id));
+        el.innerHTML = `<div class="small" style="margin-bottom:8px"><b>Show these sites</b></div>
+          ${d.sites.map((s) => `<label class="uf-pick"><input type="checkbox" value="${esc(s.id)}" ${on.has(s.id) ? "checked" : ""}> ${esc(s.name)} <span class="muted small">${esc(s.console)}</span></label>`).join("")}
+          <div class="uf-foot" style="margin-top:10px"><button type="button" class="ghost" id="uf-cancel">Cancel</button><button type="button" id="uf-save">Save</button></div>`;
+        el.querySelector("#uf-cancel").onclick = () => { picking = false; draw(false); };
+        el.querySelector("#uf-save").onclick = () => {
+          prefs = { show: [...el.querySelectorAll(".uf-pick input:checked")].map((i) => i.value) };
+          ctx.save(prefs); picking = false; draw(false);
+        };
+        return;
+      }
+      const shown = wanted(d.sites);
+      el.innerHTML = (shown.length ? "" : `<div class="muted small" style="margin-bottom:8px">No sites picked.</div>`) + shown.map((s) => {
         const allUp = s.connected && !s.devicesOffline;
         const dot = !s.connected ? "down" : s.devicesOffline ? "warn" : "ok";
         return `<div class="uf-site">
@@ -28,8 +46,9 @@ export default {
           <details class="uf-devs"><summary>${s.devices.length} devices</summary>
             ${s.devices.map((v) => `<div class="uf-dev"><span class="dot ${v.online ? "ok" : "down"}"></span><span class="uf-n">${esc(v.name)}</span><span class="muted small">${esc(v.model)}${v.update ? " · update available" : ""}</span></div>`).join("")}
           </details></div>`;
-      }).join("") + `<div class="uf-foot"><a href="https://unifi.ui.com" target="_blank" rel="noopener noreferrer">Open UniFi ↗</a><span class="muted small">updated ${new Date(d.updated).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span></div>`;
+      }).join("") + `<div class="uf-foot"><a href="https://unifi.ui.com" target="_blank" rel="noopener noreferrer">Open UniFi ↗</a>${d.sites.length > 1 ? `<button type="button" class="link uf-choose">Choose sites</button>` : ""}<span class="muted small">updated ${new Date(d.updated).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span></div>`;
     };
-    ctx.every(120000, () => draw(false));   // now, then every 2 minutes
+    el.addEventListener("click", (e) => { if (e.target.closest(".uf-choose")) { picking = true; draw(false); } });
+    ctx.every(120000, () => { if (!picking) draw(false); });   // now, then every 2 minutes
   },
 };
