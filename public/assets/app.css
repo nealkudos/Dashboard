@@ -393,3 +393,21 @@ body.hq:not(.editing) .block:hover { transform: translateY(-3px); border-color: 
 
 #menu-btn { display: inline-flex; align-items: center; gap: 6px; }
 @media (max-width: 600px) { .menu-word { display: none; } .chart .ax { font-size: 17px; } .ins-h { font-size: 15px; } }
+
+/* UniFi block */
+.uf-site { padding: 4px 0 12px; border-bottom: 1px solid var(--glass-line, var(--line)); margin-bottom: 10px; }
+.uf-site:last-of-type { border-bottom: 0; margin-bottom: 4px; }
+.uf-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.uf-head b { font-size: 15px; }
+.uf-head .muted { margin-left: auto; }
+.uf-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px; }
+.uf-stats > div { background: var(--surface-2); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; }
+.uf-v { font-size: 20px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.uf-v small { font-size: 13px; color: var(--muted); font-weight: 600; }
+.uf-l { font-size: 11.5px; color: var(--muted); }
+.uf-devs { margin-top: 8px; font-size: 13px; }
+.uf-devs summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.uf-dev { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
+.uf-dev .uf-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uf-foot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.uf-foot a { color: var(--accent); font-weight: 600; text-decoration: none; }

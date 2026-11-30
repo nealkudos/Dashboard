@@ -18,6 +18,7 @@ import jobs from "./jobs.js";
 import insights from "./insights.js";
 import holiday from "./holiday.js";
 import lean from "./lean.js";
+import unifi from "./unifi.js";
 
 export default [
   welcome,
@@ -31,6 +32,7 @@ export default [
   holiday,
   football,
   jobs,
+  unifi,
   links,
   notes,
 ];
