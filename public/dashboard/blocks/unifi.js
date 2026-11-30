@@ -10,8 +10,13 @@ export default {
   async render(el, ctx) {
     // Which sites to show (saved with the block). Until you pick, it shows Blueroom and Chauhan home.
     let prefs = await ctx.load({ show: null });
-    const wanted = (sites) => prefs.show ? sites.filter((s) => prefs.show.includes(s.id))
-      : (sites.filter((s) => /blueroom|chauhan/i.test(s.name)).length ? sites.filter((s) => /blueroom|chauhan/i.test(s.name)) : sites);
+    // Old consoles that are offline with no devices (e.g. a replaced gateway still on the account) are left out.
+    const dead = (s) => !s.connected && !s.devicesTotal;
+    const wanted = (sites) => {
+      if (prefs.show) return sites.filter((s) => prefs.show.includes(s.id));
+      const mine = sites.filter((s) => /blueroom|chauhan/i.test(s.name) && !dead(s));
+      return mine.length ? mine : sites.filter((s) => !dead(s));
+    };
     let picking = false;
     const draw = async (fresh) => {
       let d;
