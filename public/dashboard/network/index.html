@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#05070c" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#eef2f9" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Network">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/icon-180.png">
+  <link rel="stylesheet" href="/assets/app.css?v=1796161833">
+  <link rel="stylesheet" href="/dashboard/network/network.css?v=1796161833">
+  <script src="/assets/theme.js?v=1796161833"></script>
+  <title>Network</title>
+</head>
+<body class="hq">
+  <header class="top">
+    <div class="top-inner">
+      <a class="back" href="/dashboard/" aria-label="Back to dashboard">‹</a>
+      <div class="brand"><div class="brand-mark">N</div><div class="brand-name">Network</div></div>
+      <div class="spacer"></div>
+      <button class="ghost icon" id="refresh" type="button" aria-label="Refresh">↻</button>
+      <button class="ghost icon theme-btn" type="button"></button>
+    </div>
+  </header>
+  <main class="net">
+    <div class="net-tabs" id="tabs"></div>
+    <div id="err" class="net-err" hidden></div>
+    <div id="site"><div class="net-card"><span class="skel" style="width:50%"></span></div></div>
+    <p class="net-foot"><a href="https://unifi.ui.com" target="_blank" rel="noopener noreferrer">Open UniFi ↗</a> · <span id="updated"></span></p>
+  </main>
+  <script src="/dashboard/network/network.js?v=1796161833" type="module"></script>
+</body>
+</html>

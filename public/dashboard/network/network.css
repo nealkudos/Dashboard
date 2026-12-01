@@ -1,0 +1,49 @@
+/* Network page — uses the site tokens and glass from /assets/app.css */
+.back { color: var(--text); text-decoration: none; font-size: 28px; line-height: 1; padding: 0 6px 2px 0; }
+.net { max-width: 1100px; margin: 0 auto; padding: 14px 16px 60px; }
+.net-tabs { display: flex; gap: 6px; padding: 4px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); margin-bottom: 14px; overflow-x: auto; }
+.net-tabs:empty { display: none; }
+.net-tabs button { flex: 1; white-space: nowrap; background: transparent; color: var(--muted); font-weight: 650; padding: 9px 12px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 7px; }
+.net-tabs button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.net-err { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--danger); margin-bottom: 12px; }
+.net-card { background: var(--glass, var(--surface)); border: 1px solid var(--glass-line, var(--line)); border-radius: 20px; box-shadow: var(--shadow); padding: 16px; margin-bottom: 12px;
+  backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
+.net-card h3 { font-size: 15px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+.net-card h3 small { margin-left: auto; font-weight: 500; color: var(--muted); font-size: 12px; }
+.net-hero { display: flex; align-items: center; gap: 14px; }
+.net-hero .big-dot { width: 14px; height: 14px; }
+.net-hero h2 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+.net-hero p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.net-status { margin-left: auto; font-weight: 700; font-size: 13px; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+.net-status.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.net-status.warn { background: color-mix(in srgb, #f5b83d 18%, transparent); color: #d9a21b; }
+.net-status.down { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
+.net-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.net-facts b { color: var(--text); font-weight: 600; }
+.net-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+@media (max-width: 760px) { .net-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.net-tile { background: var(--glass, var(--surface)); border: 1px solid var(--glass-line, var(--line)); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); }
+.net-tile .v { font-size: 24px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.net-tile .v small { font-size: 14px; color: var(--muted); font-weight: 600; }
+.net-tile .l { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.net-tile .s { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.net-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 760px) { .net-two { grid-template-columns: 1fr; } }
+.net-chart { width: 100%; height: auto; display: block; }
+.net-chart .gl { stroke: var(--glass-line, var(--line)); stroke-dasharray: 3 4; }
+.net-chart .ax { fill: var(--muted); font-size: 10px; }
+.net-legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.net-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+.net-alerts div { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--glass-line, var(--line)); font-size: 14px; }
+.net-alerts div:last-child { border-bottom: 0; }
+.net-group { margin-top: 6px; }
+.net-group h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 0 4px; }
+.net-dev { display: grid; grid-template-columns: 14px minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--glass-line, var(--line)); font-size: 14px; }
+.net-dev:last-child { border-bottom: 0; }
+.net-dev .n { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.net-dev .n small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+.net-dev .c { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.net-dev .b { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); white-space: nowrap; }
+@media (max-width: 600px) { .net-dev { grid-template-columns: 14px minmax(0, 1fr) auto; } .net-dev .c.hide-s { display: none; } }
+.net-foot { text-align: center; color: var(--muted); font-size: 13px; }
+.net-foot a { color: var(--accent); font-weight: 600; text-decoration: none; }

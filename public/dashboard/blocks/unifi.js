@@ -47,11 +47,12 @@ export default {
             <div><span class="uf-v">${s.clients}</span><span class="uf-l">connected</span></div>
             <div><span class="uf-v">${s.wanUptime == null ? "–" : `${Math.round(s.wanUptime * 10) / 10}%`}</span><span class="uf-l">internet up</span></div>
           </div>
+          ${s.internet ? `<div class="muted small" style="margin-bottom:2px">🌐 ${s.internet.avgLatency != null ? `${Math.round(s.internet.avgLatency)} ms response` : ""}${s.internet.now?.down != null ? ` · using ${s.internet.now.down >= 1000 ? (s.internet.now.down / 1000).toFixed(1) + " Mbps" : Math.round(s.internet.now.down) + " kbps"} now` : ""}${s.counts ? ` · ${s.counts.wifiClients} Wi-Fi / ${s.counts.wiredClients} wired` : ""}</div>` : ""}
           <div class="muted small">${!s.connected ? "⚠️ Console offline — can't reach it from UniFi" : allUp ? "Everything's online" : `⚠️ ${s.devicesOffline} device${s.devicesOffline === 1 ? "" : "s"} offline`}${s.isp ? ` · ${esc(s.isp)}` : ""}${s.issues ? ` · ${s.issues} internet issue${s.issues === 1 ? "" : "s"} today` : ""}</div>
           <details class="uf-devs"><summary>${s.devices.length} devices</summary>
             ${s.devices.map((v) => `<div class="uf-dev"><span class="dot ${v.online ? "ok" : "down"}"></span><span class="uf-n">${esc(v.name)}</span><span class="muted small">${esc(v.model)}${v.update ? " · update available" : ""}</span></div>`).join("")}
           </details></div>`;
-      }).join("") + `<div class="uf-foot"><a href="https://unifi.ui.com" target="_blank" rel="noopener noreferrer">Open UniFi ↗</a>${d.sites.length > 1 ? `<button type="button" class="link uf-choose">Choose sites</button>` : ""}<span class="muted small">updated ${new Date(d.updated).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span></div>`;
+      }).join("") + `<div class="uf-foot"><a href="/dashboard/network/">Full details →</a>${d.sites.length > 1 ? `<button type="button" class="link uf-choose">Choose sites</button>` : ""}<span class="muted small">updated ${new Date(d.updated).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span></div>`;
     };
     el.addEventListener("click", (e) => { if (e.target.closest(".uf-choose")) { picking = true; draw(false); } });
     ctx.every(120000, () => { if (!picking) draw(false); });   // now, then every 2 minutes
