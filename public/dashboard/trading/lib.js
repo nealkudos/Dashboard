@@ -1,13 +1,15 @@
 // Shared by the Trading page and the Trading summary block.
 
-// Which account the Trading page shows: "demo" or "live" (real money). Remembered on this device.
+// Which account the Trading page shows: "demo", "live" (BullWaves real) or another real account's key
+// (e.g. "vr" = Vantage Real). Remembered on this device.
+const okId = (a) => /^[a-z0-9]{1,12}$/.test(a || "");
 export let account = "demo";
-try { account = localStorage.getItem("trading-account") === "live" ? "live" : "demo"; } catch {}
-export function setAccount(a) { account = a === "live" ? "live" : "demo"; try { localStorage.setItem("trading-account", account); } catch {} }
-const q = () => (account === "live" ? "account=live" : "");
+try { const s = localStorage.getItem("trading-account"); if (okId(s)) account = s; } catch {}
+export function setAccount(a) { account = okId(a) ? a : "demo"; try { localStorage.setItem("trading-account", account); } catch {} }
+const q = () => (account !== "demo" ? `account=${account}` : "");
 
 export async function fetchTrading(days, which = account) {
-  const res = await fetch(`/api/trading?days=${days}${which === "live" ? "&account=live" : ""}`, { credentials: "same-origin" });
+  const res = await fetch(`/api/trading?days=${days}${which && which !== "demo" ? `&account=${which}` : ""}`, { credentials: "same-origin" });
   if (res.status === 401) { location.replace("/"); throw new Error("Signed out"); }
   const body = await res.json().catch(() => ({}));
   if (!res.ok || body.ok === false) throw new Error(body.error || `Error ${res.status}`);

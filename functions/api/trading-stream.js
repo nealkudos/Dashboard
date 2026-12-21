@@ -9,8 +9,8 @@ export async function onRequestGet({ env, request }) {
   }
   let up;
   try {
-    const live = new URL(request.url).searchParams.get("account") === "live";
-    up = await fetch(base + (live ? "/api/stream?account=live" : "/api/stream"), {
+    const a = new URL(request.url).searchParams.get("account") || ""; const acct = /^[a-z0-9]{1,12}$/.test(a) && a !== "demo" ? a : "";
+    up = await fetch(base + (acct ? `/api/stream?account=${acct}` : "/api/stream"), {
       headers: { authorization: "Basic " + btoa("dashboard:" + env.COPIER_PASSWORD), accept: "text/event-stream" },
       signal: request.signal,
     });

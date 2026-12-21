@@ -2,6 +2,6 @@
 import { fromCopier } from "../_lib/copier.js";
 
 export async function onRequestGet({ env, request }) {
-  const live = new URL(request.url).searchParams.get("account") === "live";
-  return fromCopier(env, live ? "/api/live?account=live" : "/api/live", 10000);
+  const a = new URL(request.url).searchParams.get("account") || ""; const acct = /^[a-z0-9]{1,12}$/.test(a) && a !== "demo" ? a : "";
+  return fromCopier(env, acct ? `/api/live?account=${acct}` : "/api/live", 10000);
 }

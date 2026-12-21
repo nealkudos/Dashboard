@@ -20,9 +20,10 @@ document.querySelectorAll("#period button").forEach((b) => {
 let acct = account;
 function drawSwitch() {
   document.querySelectorAll("#acctSwitch button").forEach((b) => b.classList.toggle("on", b.dataset.a === acct));
-  document.body.classList.toggle("real-money", acct === "live");
+  document.body.classList.toggle("real-money", acct !== "demo");          // gold look on every real account
+  document.body.classList.toggle("rm-main", acct === "live");             // channel switches belong to BullWaves Real
 }
-document.querySelectorAll("#acctSwitch button").forEach((b) => (b.onclick = () => {
+function bindSwitch() { document.querySelectorAll("#acctSwitch button").forEach((b) => (b.onclick = () => {
   if (b.dataset.a === acct) return;
   acct = b.dataset.a; setAccount(acct); drawSwitch();
   data = null; lastOk = 0; lastBid = null; shown = 15;
@@ -30,16 +31,17 @@ document.querySelectorAll("#acctSwitch button").forEach((b) => (b.onclick = () =
   $("acct").textContent = "Loading…"; $("pills").innerHTML = "";
   closeStream(); openStream(); liveTick(); load();
   if (acct === "live") rmLoad();
-}));
+})); }
+bindSwitch();
 drawSwitch();
-// Hide the switch if the bot has no real-money account set up
+// One button per account the bot has: Demo, BullWaves Real, Vantage Real, …
 fetch("/api/trading-accounts", { credentials: "same-origin" }).then((r) => r.json()).then((b) => {
-  const hasLive = !!b?.data?.live;
-  if (!hasLive) {
-    $("acctSwitch").querySelector('[data-a="live"]').disabled = true;
-    $("acctSwitch").querySelector('[data-a="live"]').title = "No real-money account connected to the bot yet";
-    if (acct === "live") { acct = "demo"; setAccount("demo"); drawSwitch(); closeStream(); openStream(); load(); }
-  }
+  const list = b?.data?.accounts || [{ id: "demo", name: "Demo", real: false }, ...(b?.data?.live ? [{ id: "live", name: "BullWaves Real", real: true }] : [])];
+  $("acctSwitch").innerHTML = list.map((a) => `<button type="button" data-a="${esc(a.id)}" ${a.connected === false ? 'title="Not connected right now"' : ""}>${a.real ? "💷" : "🧪"} ${esc(a.name)}${a.connected === false ? " ⚠️" : ""}</button>`).join("");
+  $("acctSwitch").style.gridTemplateColumns = `repeat(${list.length}, minmax(0, 1fr))`;
+  bindSwitch();
+  if (!list.some((a) => a.id === acct)) { acct = "demo"; setAccount("demo"); closeStream(); openStream(); load(); }
+  drawSwitch();
 }).catch(() => {});
 
 async function load() {
@@ -218,7 +220,7 @@ function gotLive(d) {
 // If the stream can't connect, fall back to asking every 5 seconds.
 function openStream() {
   if (!window.EventSource || es) return;
-  es = new EventSource(acct === "live" ? "/api/trading-stream?account=live" : "/api/trading-stream");
+  es = new EventSource(acct !== "demo" ? `/api/trading-stream?account=${encodeURIComponent(acct)}` : "/api/trading-stream");
   es.onmessage = (ev) => {
     try { gotLive(JSON.parse(ev.data)); streaming = true; } catch {}
   };

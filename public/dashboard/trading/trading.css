@@ -100,7 +100,7 @@ body.real-money .trd-head { box-shadow: inset 3px 0 0 #d69e2e; padding-left: 10p
 
 /* real-money channel switches (only on the Real money view) */
 .rm-only { display: none; }
-body.real-money .rm-only { display: block; }
+body.rm-main .rm-only { display: block; }
 .rm-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line, rgba(127,127,127,.18)); }
 .rm-row:first-child { border-top: 0; }
 .rm-row .nm { flex: 1; min-width: 0; }
@@ -121,3 +121,6 @@ body.real-money .rm-only { display: block; }
 .rm-btns { display: flex; gap: 8px; justify-content: flex-end; }
 .rm-btns button { padding: 9px 16px; border-radius: 8px; }
 #rmOk { background: #b7791f; color: #fff; border: 0; }
+
+.acct-switch button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 420px) { .acct-switch button { font-size: 12.5px; padding: 9px 4px; } }
