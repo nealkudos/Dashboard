@@ -13,7 +13,7 @@ import trading from "./trading.js";
 import scanner from "./scanner.js";
 import botStatus from "./bot-status.js";
 import budget from "./budget.js";
-import football from "./football.js";
+// import football from "./football.js";   // switched off 21 Dec (Neal)
 import jobs from "./jobs.js";
 import insights from "./insights.js";
 // import holiday from "./holiday.js";   // switched off 21 Dec (Neal) — the page and its data are kept
@@ -29,7 +29,6 @@ export default [
   botStatus,
   budget,
   insights,
-  football,
   jobs,
   unifi,
   links,

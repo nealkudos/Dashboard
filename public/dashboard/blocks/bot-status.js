@@ -30,6 +30,13 @@ function section(title, rows) {
     </div>`;
 }
 
+// Railway first, then every MetaApi account (demo + real ones) in the order the bot sends them, Bot last
+function groups(checks) {
+  const seen = [...new Set(checks.map((c) => c.group || "Bot"))];
+  const rank = (g) => (g === "Railway" ? 0 : g === "Bot" ? 2 : 1);
+  return seen.sort((a, b) => rank(a) - rank(b));
+}
+
 export default {
   id: "bot-status",
   title: "Trading bot",
@@ -62,7 +69,7 @@ export default {
           <div style="font-weight:650;font-size:17px">${HEAD[h.overall] || h.overall}</div>
           <span class="small" style="margin-left:auto;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:${h.mode === "live" ? "var(--danger)" : "var(--muted)"}">${h.mode === "live" ? "LIVE" : "Dry run"}</span>
         </div>
-        ${["Railway", "MetaApi", "Bot"].map((g) => section(g, h.checks.filter((c) => (c.group || "Bot") === g))).join("")}
+        ${groups(h.checks).map((g) => section(g, h.checks.filter((c) => (c.group || "Bot") === g))).join("")}
         ${h.notes.map((n) => `<div class="small" style="margin-top:8px;color:#d9a21b">⚠️ ${esc(n)}</div>`).join("")}
         <div class="small muted" style="margin-top:10px;line-height:1.5">
           Up ${uptime(h.uptime_sec)} · ${h.stats.signals} signal${h.stats.signals === 1 ? "" : "s"} today${h.messages != null ? ` · ${h.messages} channel message${h.messages === 1 ? "" : "s"} read` : ""}${h.stats.errors ? ` · <span style="color:var(--danger)">${h.stats.errors} error${h.stats.errors === 1 ? "" : "s"}</span>` : ""}<br>
