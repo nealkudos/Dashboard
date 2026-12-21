@@ -63,20 +63,27 @@ const GS = window.GridStack && (window.GridStack.GridStack || window.GridStack);
 const CELL = 44;
 
 // Starting positions (x, y, width, height in grid units) until you move things.
+// The tidy layout: trading across the top, money trends full width, then two even columns so there are
+// no holes (every block below is half width; each column stacks up with no gaps).
 const DEFAULTS = {
-  welcome:  { x: 0, y: 0,  w: 6, h: 4 },
-  calendar: { x: 6, y: 0,  w: 6, h: 13 },
-  trading:  { x: 0, y: 4,  w: 6, h: 7 },
-  scanner:  { x: 0, y: 11, w: 3, h: 6 },
-  links:    { x: 3, y: 11, w: 3, h: 6 },
-  "bot-status": { x: 6, y: 13, w: 3, h: 8 },
-  notes:    { x: 9, y: 13, w: 3, h: 8 },
-  budget:   { w: 6, h: 8, autoPosition: true },
-  jobs:     { w: 6, h: 4, autoPosition: true },
-  insights: { x: 0, y: 0, w: 12, h: 10 },
-  holiday:  { w: 6, h: 5, autoPosition: true },
-  unifi:    { w: 6, h: 9, autoPosition: true },
+  trading:      { x: 0, y: 0,  w: 6,  h: 8 },
+  "bot-status": { x: 6, y: 0,  w: 6,  h: 8 },
+  insights:     { x: 0, y: 8,  w: 12, h: 10 },
+  // left column
+  calendar:     { x: 0, y: 18, w: 6,  h: 12 },
+  unifi:        { x: 0, y: 30, w: 6,  h: 12 },
+  scanner:      { x: 0, y: 42, w: 6,  h: 6 },
+  notes:        { x: 0, y: 48, w: 6,  h: 6 },
+  // right column
+  budget:       { x: 6, y: 18, w: 6,  h: 8 },
+  lean:         { x: 6, y: 26, w: 6,  h: 9 },
+  holiday:      { x: 6, y: 35, w: 6,  h: 5 },
+  jobs:         { x: 6, y: 40, w: 6,  h: 4 },
+  football:     { x: 6, y: 44, w: 6,  h: 5 },
+  links:        { x: 6, y: 49, w: 6,  h: 5 },
+  welcome:      { x: 0, y: 54, w: 6,  h: 4 },
 };
+const TIDY_VERSION = 2;
 const SIZE_DEFAULT = { s: { w: 3, h: 6 }, m: { w: 6, h: 6 }, l: { w: 12, h: 6 } };
 
 function el(tag, attrs = {}, ...kids) {
@@ -201,7 +208,9 @@ document.addEventListener("click", (e) => { if (!menu.contains(e.target)) menu.h
 
 $("m-edit").onclick = () => { menu.hidden = true; setEditing(true); };
 $("e-done").onclick = () => setEditing(false);
-$("e-reset").onclick = () => { prefs = { layout: {}, hidden: ["welcome"], hq: 1 }; savePrefs(); renderAll(); };
+$("e-reset").onclick = () => { prefs = { layout: {}, hidden: ["welcome"], hq: 1, tidy: TIDY_VERSION }; savePrefs(); renderAll(); };
+// Tidy up: same tidy layout, but keeps what you've hidden
+$("e-tidy").onclick = () => { prefs = { ...prefs, layout: {}, tidy: TIDY_VERSION }; savePrefs(); renderAll(); };
 
 $("m-rotate").onclick = async () => {
   try {
@@ -232,7 +241,9 @@ $("m-logout-all").onclick = () => signOut(true);
 
   try {
     const p = (await call("/api/prefs")).prefs || {};
-    prefs = { layout: p.layout || {}, hidden: p.hidden || [], hq: p.hq };
+    prefs = { layout: p.layout || {}, hidden: p.hidden || [], hq: p.hq, tidy: p.tidy };
+    // Once: put everything into the tidy layout (blocks you've hidden stay hidden)
+    if ((prefs.tidy || 0) < TIDY_VERSION) { prefs.layout = {}; prefs.tidy = TIDY_VERSION; savePrefs(); }
     // The greeting bar now shows the time, so the old "Today" block starts hidden (bring it back in Edit layout)
     if (!prefs.hq) { prefs.hq = 1; if (!prefs.hidden.includes("welcome")) prefs.hidden.push("welcome"); savePrefs(); }
   } catch {}
