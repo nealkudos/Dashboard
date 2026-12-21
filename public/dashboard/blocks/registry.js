@@ -16,7 +16,7 @@ import budget from "./budget.js";
 import football from "./football.js";
 import jobs from "./jobs.js";
 import insights from "./insights.js";
-import holiday from "./holiday.js";
+// import holiday from "./holiday.js";   // switched off 21 Dec (Neal) — the page and its data are kept
 import lean from "./lean.js";
 import unifi from "./unifi.js";
 
@@ -29,7 +29,6 @@ export default [
   botStatus,
   budget,
   insights,
-  holiday,
   football,
   jobs,
   unifi,
