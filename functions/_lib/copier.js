@@ -28,7 +28,10 @@ export async function fromCopier(env, path, timeoutMs = 25000, method = "GET", b
     return fail("Couldn't reach the trading bot — it may be restarting. Try again in a minute.", 502);
   }
   if (res.status === 401) return fail("The trading bot didn't accept the password — check COPIER_PASSWORD.", 502);
-  const text = await res.text();
+  let text;
+  try { text = await res.text(); } catch {
+    return fail("The trading bot started answering but stopped — it may be busy or restarting. Trying again…", 502);
+  }
   let data;
   try { data = JSON.parse(text); } catch { return fail(`Trading bot replied with something unexpected (${res.status}).`, 502); }
   if (!res.ok || data.error) return fail(data.error || `Trading bot error (${res.status}).`, 502);

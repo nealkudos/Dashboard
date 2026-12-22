@@ -12,7 +12,7 @@ export async function fetchTrading(days, which = account) {
   const res = await fetch(`/api/trading?days=${days}${which && which !== "demo" ? `&account=${which}` : ""}`, { credentials: "same-origin" });
   if (res.status === 401) { location.replace("/"); throw new Error("Signed out"); }
   const body = await res.json().catch(() => ({}));
-  if (!res.ok || body.ok === false) throw new Error(body.error || `Error ${res.status}`);
+  if (!res.ok || body.ok === false) throw new Error(body.error || explain(res.status));
   return body.data;
 }
 
@@ -20,8 +20,13 @@ export async function fetchLive() {
   const res = await fetch(`/api/trading-live${q() ? "?" + q() : ""}`, { credentials: "same-origin" });
   if (res.status === 401) { location.replace("/"); throw new Error("Signed out"); }
   const body = await res.json().catch(() => ({}));
-  if (!res.ok || body.ok === false) throw new Error(body.error || `Error ${res.status}`);
+  if (!res.ok || body.ok === false) throw new Error(body.error || explain(res.status));
   return body.data;
+}
+// A status with no message means Cloudflare or Railway answered, not the bot itself
+function explain(st) {
+  return st >= 500 ? `Couldn't reach the trading bot (error ${st}) — it may be restarting. Retrying every few seconds…`
+    : `Error ${st}`;
 }
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
